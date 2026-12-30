@@ -1,0 +1,223 @@
+// Read queries for the coding-agent beads graph.
+// Covers: (1) ready queue, (2) claims & stale claims, (3) unblock impact,
+// (4) handoff context, and (5) cleanup/audit checks.
+
+// 1. Ready queue: unblocked, unclaimed open non-epic issues by priority.
+query ready_queue()
+    @description("Open, unclaimed, non-epic issues with no unfinished blockers, highest priority first.")
+{
+    match {
+        $i: Issue { status: "open" }
+        $i.kind != "epic"
+        not { $i claimedBy $_ }
+        not {
+            $b: Issue
+            $b blocks $i
+            $b.status != "done" and $b.status != "wont_do"
+        }
+    }
+    return { $i.slug, $i.title, $i.kind, $i.priority, $i.updated_at }
+    order { $i.priority asc, $i.created_at asc }
+    limit 25
+}
+
+// 2a. Who has what: all currently claimed issues.
+query claimed_work()
+    @description("All issues currently claimed by an agent, oldest claim first.")
+{
+    match {
+        $i: Issue
+        $a: Agent
+        $i $c:claimedBy $a
+    }
+    return {
+        $i.slug,
+        $i.title,
+        $i.status,
+        $i.priority,
+        $a.slug as agent,
+        $a.role,
+        $c.claimed_at
+    }
+    order { $c.claimed_at asc }
+}
+
+// 2b. Stale claims: claimed before a cutoff timestamp and not yet finished.
+query stale_claims($cutoff: DateTime)
+    @description("Unfinished issues claimed before the given ISO timestamp.")
+{
+    match {
+        $i: Issue
+        $a: Agent
+        $i $c:claimedBy $a
+        $i.status != "done" and $i.status != "wont_do"
+        $c.claimed_at < $cutoff
+    }
+    return {
+        $i.slug,
+        $i.title,
+        $i.status,
+        $a.slug as agent,
+        $c.claimed_at
+    }
+    order { $c.claimed_at asc }
+}
+
+// 3. Unblock impact: unfinished issues blocking the most unfinished dependents.
+query unblock_impact()
+    @description("Unfinished issues ranked by how many unfinished downstream issues they directly block.")
+{
+    match {
+        $b: Issue
+        $d: Issue
+        $b blocks $d
+        $b.status != "done" and $b.status != "wont_do"
+        $d.status != "done" and $d.status != "wont_do"
+    }
+    return {
+        $b.slug,
+        $b.title,
+        $b.status,
+        $b.priority,
+        count($d) as blocking_count
+    }
+    order { blocking_count desc, $b.priority asc }
+    limit 20
+}
+
+// 4a. Issue detail snapshot.
+query issue_detail($slug: String)
+    @description("Core fields for a single issue by slug.")
+{
+    match {
+        $i: Issue { slug: $slug }
+    }
+    return {
+        $i.slug,
+        $i.title,
+        $i.description,
+        $i.kind,
+        $i.status,
+        $i.priority,
+        $i.labels,
+        $i.created_at,
+        $i.updated_at
+    }
+}
+
+// 4b. Direct blockers for handoff context.
+query issue_blockers($slug: String)
+    @description("Issues that directly block the given issue, including edge reason.")
+{
+    match {
+        $b: Issue
+        $i: Issue { slug: $slug }
+        $b $w:blocks $i
+    }
+    return {
+        $b.slug as blocker,
+        $b.title,
+        $b.status,
+        $b.priority,
+        $w.reason
+    }
+    order { $b.status asc, $b.priority asc }
+}
+
+// 4c. Lineage: parent/epic and issue this work was discovered from.
+query issue_lineage($slug: String)
+    @description("Upstream origin links (discovered_from or subtask_of) for a given issue.")
+{
+    match {
+        $i: Issue { slug: $slug }
+        $target: Issue
+        $i $e:(discoveredFrom | subtaskOf) $target
+    }
+    return {
+        $e.@type as relation,
+        $target.slug as related_issue,
+        $target.title,
+        $target.status
+    }
+    order { relation asc, related_issue asc }
+}
+
+// 4d. Notes and decisions attached to an issue.
+query issue_notes($slug: String)
+    @description("Decisions, discoveries, and handoff notes attached to an issue.")
+{
+    match {
+        $n: Note
+        $i: Issue { slug: $slug }
+        $n about $i
+    }
+    return {
+        $n.slug,
+        $n.kind,
+        $n.body,
+        $n.created_at
+    }
+    order { $n.created_at asc }
+}
+
+// 4e. Work spawned from an issue.
+query spawned_by($slug: String)
+    @description("Issues discovered while working on the given issue.")
+{
+    match {
+        $child: Issue
+        $parent: Issue { slug: $slug }
+        $child discoveredFrom $parent
+    }
+    return { $child.slug, $child.title, $child.kind, $child.status, $child.priority }
+    order { $child.priority asc, $child.created_at asc }
+}
+
+// 5a. Orphan issues: open non-epics with no parent, blocker, dependent, or origin.
+query orphan_issues()
+    @description("Open non-epic issues not connected to any epic, dependency, or discovery chain.")
+{
+    match {
+        $i: Issue { status: "open" }
+        $i.kind != "epic"
+        not { $i subtaskOf $_ }
+        not { $_ blocks $i }
+        not { $i blocks $_ }
+        not { $i discoveredFrom $_ }
+    }
+    return { $i.slug, $i.title, $i.kind, $i.priority, $i.created_at }
+    order { $i.priority asc, $i.created_at asc }
+}
+
+// 5b. Circular blockers: detects dependency cycles up to length 5.
+query circular_blockers()
+    @description("Issues participating in a Blocks cycle of length 2 to 5.")
+{
+    match {
+        $a: Issue
+        $b: Issue
+        $a blocks $b
+        $b blocks{1,4} $a
+    }
+    return distinct { $a.slug as issue, $b.slug as next_in_cycle }
+    order { issue asc, next_in_cycle asc }
+}
+
+// 5c. Stuck dependents: open issues whose blocker is already done/wont_do and have no other open blockers.
+query unblocked_dependents()
+    @description("Open issues that had a blocker finish (done/wont_do) and have zero remaining open blockers.")
+{
+    match {
+        $b: Issue
+        $d: Issue { status: "open" }
+        $b blocks $d
+        $b.status = "done" or $b.status = "wont_do"
+        not {
+            $other: Issue
+            $other blocks $d
+            $other.status != "done" and $other.status != "wont_do"
+        }
+    }
+    return distinct { $d.slug, $d.title, $d.priority, $b.slug as cleared_blocker }
+    order { $d.priority asc, $d.slug asc }
+}

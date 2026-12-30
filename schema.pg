@@ -1,0 +1,73 @@
+// Beads-inspired coding-agent work queue & handoff graph.
+// Comments use //, never #. Keep meanings stable; evolve via schema plan/apply.
+
+node Agent
+    @instruction("A coding agent session or human operator that claims issues and writes notes.")
+{
+    slug: String @key @description("Stable identifier, e.g. agent-planner or human-ashwin")
+    name: String @description("Display name")
+    role: enum(coder, reviewer, planner, human) @description("Primary role in the workflow")
+}
+
+node Issue
+    @instruction("A single unit of trackable work (task, bug, feature, chore, or epic). Do not store a 'blocked' status: compute it from open Blocks edges.")
+{
+    slug: String @key @description("Stable bead ID, e.g. bd-001")
+    title: String @index @description("Short imperative summary")
+    description: String? @index @description("Acceptance criteria or reproduction details")
+    kind: enum(bug, feature, task, chore, epic) @description("Type of work item")
+    status: enum(open, in_progress, in_review, done, wont_do) @description("Lifecycle state; blocked is derived from Blocks edges")
+    priority: I32 @description("0 = critical (P0), 1 = high (P1), 2 = medium (P2), 3 = low (P3), 4 = backlog (P4)")
+    labels: [String]? @description("Optional freeform tags like backend, auth, flaky")
+    created_at: DateTime @description("When the issue was created")
+    updated_at: DateTime @description("When the issue was last updated")
+
+    @range(priority, 0..4)
+}
+
+node Note
+    @instruction("Durable context attached to an issue: architectural decisions, mid-task discoveries, or session handoff notes.")
+{
+    slug: String @key @description("Stable note ID, e.g. note-001")
+    kind: enum(decision, discovery, handoff, context) @description("Purpose of this note")
+    body: String @index @description("Concise note content for the next agent")
+    created_at: DateTime @description("When the note was recorded")
+}
+
+edge Blocks: Issue -> Issue
+    @instruction("Hard dependency: source issue must reach done or wont_do before target issue is ready.")
+{
+    reason: String? @description("Why source blocks target")
+    @key(@src, @dst)
+}
+
+edge SubtaskOf: Issue -> Issue
+    @instruction("Breakdown edge: source issue is a subtask of target parent or epic.")
+{
+    @key(@src, @dst)
+}
+
+edge DiscoveredFrom: Issue -> Issue
+    @instruction("Origin edge: source issue was discovered while working on target issue.")
+{
+    @key(@src, @dst)
+}
+
+edge ClaimedBy: Issue -> Agent @card(0..1)
+    @instruction("Active ownership: an issue may be claimed by at most one agent at a time. Delete to release.")
+{
+    claimed_at: DateTime @description("When the agent claimed the issue")
+    @key(@src, @dst)
+}
+
+edge About: Note -> Issue
+    @instruction("Attaches a note to the issue it informs.")
+{
+    @key(@src, @dst)
+}
+
+edge AuthoredBy: Note -> Agent @card(0..1)
+    @instruction("Records which agent or human wrote the note.")
+{
+    @key(@src, @dst)
+}

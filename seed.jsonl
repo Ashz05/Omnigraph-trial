@@ -1,0 +1,32 @@
+{"type":"Agent","data":{"slug":"agent-claude","name":"Claude Coder","role":"coder"}}
+{"type":"Agent","data":{"slug":"agent-gemini","name":"Gemini Reviewer","role":"reviewer"}}
+{"type":"Agent","data":{"slug":"human-ashwin","name":"Ashwin","role":"human"}}
+{"type":"Issue","data":{"slug":"bd-100","title":"Rewrite session authentication","description":"Replace legacy cookie sessions with signed short-lived tokens.","kind":"epic","status":"in_progress","priority":1,"labels":["auth","backend"],"created_at":"2026-12-20T09:00:00.000Z","updated_at":"2026-12-29T10:00:00.000Z"}}
+{"type":"Issue","data":{"slug":"bd-101","title":"Specify token format and claims","description":"Document JWT claims, TTL, and key rotation strategy.","kind":"task","status":"done","priority":1,"labels":["auth","spec"],"created_at":"2026-12-20T09:15:00.000Z","updated_at":"2026-12-22T16:30:00.000Z"}}
+{"type":"Issue","data":{"slug":"bd-102","title":"Implement token verifier middleware","description":"Validate signature, expiry, and audience on protected routes.","kind":"feature","status":"open","priority":1,"labels":["auth","backend"],"created_at":"2026-12-20T09:30:00.000Z","updated_at":"2026-12-22T16:35:00.000Z"}}
+{"type":"Issue","data":{"slug":"bd-103","title":"Add JWKS key rotation endpoint","description":"Serve active and retiring public keys with cache headers.","kind":"feature","status":"in_progress","priority":1,"labels":["auth","infra"],"created_at":"2026-12-21T10:00:00.000Z","updated_at":"2026-12-23T11:00:00.000Z"}}
+{"type":"Issue","data":{"slug":"bd-104","title":"Write integration tests for rotated keys","description":"Verify old tokens succeed during grace window and fail after.","kind":"task","status":"open","priority":2,"labels":["auth","tests"],"created_at":"2026-12-21T10:15:00.000Z","updated_at":"2026-12-21T10:15:00.000Z"}}
+{"type":"Issue","data":{"slug":"bd-105","title":"Handle clock skew in token expiry check","description":"Discovered intermittent 401s when worker clock drifts by 3 seconds.","kind":"bug","status":"open","priority":1,"labels":["auth","bug"],"created_at":"2026-12-23T10:45:00.000Z","updated_at":"2026-12-23T10:45:00.000Z"}}
+{"type":"Issue","data":{"slug":"bd-106","title":"Fix flaky CI cache cleanup script","description":"Nightly job fails when temp directory is missing.","kind":"chore","status":"open","priority":0,"labels":["ci"],"created_at":"2026-12-28T08:00:00.000Z","updated_at":"2026-12-28T08:00:00.000Z"}}
+{"type":"Issue","data":{"slug":"bd-107","title":"Migrate user prefs to new schema","description":"Wait until export tool reads new format.","kind":"task","status":"open","priority":3,"labels":["db"],"created_at":"2026-12-26T12:00:00.000Z","updated_at":"2026-12-26T12:00:00.000Z"}}
+{"type":"Issue","data":{"slug":"bd-108","title":"Update export tool for new user prefs","description":"Wait until user prefs migration finishes.","kind":"task","status":"open","priority":3,"labels":["db","cli"],"created_at":"2026-12-26T12:05:00.000Z","updated_at":"2026-12-26T12:05:00.000Z"}}
+{"edge":"SubtaskOf","from":"bd-101","to":"bd-100"}
+{"edge":"SubtaskOf","from":"bd-102","to":"bd-100"}
+{"edge":"SubtaskOf","from":"bd-103","to":"bd-100"}
+{"edge":"SubtaskOf","from":"bd-104","to":"bd-100"}
+{"edge":"Blocks","from":"bd-101","to":"bd-102","data":{"reason":"Verifier needs finalized claim names and TTL"}}
+{"edge":"Blocks","from":"bd-103","to":"bd-104","data":{"reason":"Tests need JWKS endpoint live"}}
+{"edge":"Blocks","from":"bd-103","to":"bd-105","data":{"reason":"Clock skew tolerance shares verifier config with JWKS"}}
+{"edge":"Blocks","from":"bd-107","to":"bd-108","data":{"reason":"Export expects migrated schema"}}
+{"edge":"Blocks","from":"bd-108","to":"bd-107","data":{"reason":"Migration wants backup from new export tool"}}
+{"edge":"DiscoveredFrom","from":"bd-105","to":"bd-103"}
+{"edge":"ClaimedBy","from":"bd-103","to":"agent-claude","data":{"claimed_at":"2026-12-23T10:00:00.000Z"}}
+{"type":"Note","data":{"slug":"note-001","kind":"decision","body":"Use Ed25519 signatures and 15-minute access token TTL with 60s skew leeway.","created_at":"2026-12-22T16:20:00.000Z"}}
+{"type":"Note","data":{"slug":"note-002","kind":"handoff","body":"Endpoint handler is stubbed; still need Cache-Control max-age header and retirement list.","created_at":"2026-12-23T11:00:00.000Z"}}
+{"type":"Note","data":{"slug":"note-003","kind":"discovery","body":"Worker VM drifts 2-4s ahead of auth server; reproduce with fake clock in middleware tests.","created_at":"2026-12-23T10:50:00.000Z"}}
+{"edge":"About","from":"note-001","to":"bd-102"}
+{"edge":"AuthoredBy","from":"note-001","to":"human-ashwin"}
+{"edge":"About","from":"note-002","to":"bd-103"}
+{"edge":"AuthoredBy","from":"note-002","to":"agent-claude"}
+{"edge":"About","from":"note-003","to":"bd-105"}
+{"edge":"AuthoredBy","from":"note-003","to":"agent-claude"}

@@ -1,0 +1,6 @@
+{"type":"Issue","data":{"slug":"bd-109","title":"Document token rotation runbook","description":"Add step-by-step key rotation guide for on-call.","kind":"chore","status":"open","priority":2,"labels":["auth","docs"],"created_at":"2026-12-30T14:55:00.000Z","updated_at":"2026-12-30T14:55:00.000Z"}}
+{"edge":"SubtaskOf","from":"bd-109","to":"bd-100"}
+{"edge":"Blocks","from":"bd-103","to":"bd-109","data":{"reason":"Runbook references final JWKS endpoint flags"}}
+{"type":"Note","data":{"slug":"note-004","kind":"handoff","body":"Started drafting verifier tests; waiting on final error codes for expired vs invalid sig.","created_at":"2026-12-30T14:58:00.000Z"}}
+{"edge":"About","from":"note-004","to":"bd-102"}
+{"edge":"AuthoredBy","from":"note-004","to":"agent-gemini"}

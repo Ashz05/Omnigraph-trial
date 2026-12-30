@@ -1,0 +1,81 @@
+// Mutations for the coding-agent beads graph.
+// Keep inserts/updates separate from deletes (Omnigraph forbids mixing them in one query).
+
+query add_agent($slug: String, $name: String, $role: String) {
+    insert Agent { slug: $slug, name: $name, role: $role }
+}
+
+query add_issue(
+    $slug: String,
+    $title: String,
+    $description: String?,
+    $kind: String,
+    $status: String,
+    $priority: I32,
+    $labels: [String]?,
+    $created_at: DateTime,
+    $updated_at: DateTime
+) {
+    insert Issue {
+        slug: $slug,
+        title: $title,
+        description: $description,
+        kind: $kind,
+        status: $status,
+        priority: $priority,
+        labels: $labels,
+        created_at: $created_at,
+        updated_at: $updated_at
+    }
+}
+
+query add_blocker($blocker: String, $blocked: String, $reason: String?) {
+    insert Blocks { from: $blocker, to: $blocked, reason: $reason }
+}
+
+query add_subtask($child: String, $parent: String) {
+    insert SubtaskOf { from: $child, to: $parent }
+}
+
+query add_discovery($discovered: String, $origin: String) {
+    insert DiscoveredFrom { from: $discovered, to: $origin }
+}
+
+query add_note(
+    $slug: String,
+    $kind: String,
+    $body: String,
+    $issue: String,
+    $author: String,
+    $created_at: DateTime
+) {
+    insert Note { slug: $slug, kind: $kind, body: $body, created_at: $created_at }
+    insert About { from: $slug, to: $issue }
+    insert AuthoredBy { from: $slug, to: $author }
+}
+
+query claim_issue($issue: String, $agent: String, $claimed_at: DateTime) {
+    insert ClaimedBy { from: $issue, to: $agent, claimed_at: $claimed_at }
+    update Issue set { status: "in_progress", updated_at: $claimed_at } where slug = $issue
+}
+
+query set_issue_status($slug: String, $status: String, $updated_at: DateTime) {
+    update Issue set { status: $status, updated_at: $updated_at } where slug = $slug
+}
+
+query update_issue_details(
+    $slug: String,
+    $description: String?,
+    $labels: [String]?,
+    $updated_at: DateTime
+) {
+    update Issue set { description: $description, labels: $labels, updated_at: $updated_at } where slug = $slug
+}
+
+query release_claim($issue: String) {
+    delete ClaimedBy where @src = $issue
+}
+
+query remove_blocker($blocker: String, $blocked: String) {
+    delete Blocks where @src = $blocker and @dst = $blocked
+}
