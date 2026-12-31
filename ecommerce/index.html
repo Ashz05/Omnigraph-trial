@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <title>Atelier Goods — Everyday Objects, Thoughtfully Made</title>
+    <link rel="stylesheet" href="./styles.css">
+    <script type="module" src="./app.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+
+    <header class="site-header">
+      <div class="container header-inner">
+        <a class="brand" href="#main-content" aria-label="Atelier Goods home">
+          <svg class="brand-mark" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none">
+            <rect x="2.5" y="2.5" width="19" height="19" rx="4" stroke="currentColor" stroke-width="1.75"/>
+            <path d="M7.5 16.5L12 7l4.5 9.5M9.2 13.2h5.6" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span class="brand-name">Atelier Goods</span>
+        </a>
+
+        <div class="header-actions">
+          <button
+            id="theme-toggle"
+            class="icon-btn"
+            type="button"
+            aria-label="Dark theme"
+            aria-pressed="false"
+            title="Toggle dark theme"
+          >
+            <svg class="icon-sun" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none">
+              <circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.75"/>
+              <path d="M12 2.5v2M12 19.5v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2.5 12h2M19.5 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/>
+            </svg>
+            <svg class="icon-moon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none">
+              <path d="M20.2 14.3A8.5 8.5 0 0 1 9.7 3.8a8.5 8.5 0 1 0 10.5 10.5Z" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/>
+            </svg>
+          </button>
+
+          <button
+            id="cart-open-btn"
+            class="btn btn-secondary btn-sm cart-trigger"
+            type="button"
+            aria-haspopup="dialog"
+            aria-controls="cart-dialog"
+          >
+            <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none">
+              <path d="M5.5 7.5h13l1 12.5H4.5L5.5 7.5Z" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/>
+              <path d="M9 7.5a3 3 0 0 1 6 0" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/>
+            </svg>
+            <span>Bag</span>
+            <span id="cart-count" class="cart-count">0</span>
+            <span id="cart-count-label" class="visually-hidden"> items</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main id="main-content">
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="container hero-inner">
+          <div class="hero-copy">
+            <p class="eyebrow">Autumn Collection</p>
+            <h1 id="hero-title">Quiet utility for daily rituals.</h1>
+            <p class="hero-lead">
+              Small-batch apparel, ceramic homeware, desk instruments, and durable carry goods
+              crafted for longevity.
+            </p>
+          </div>
+          <p class="hero-note">Free shipping on orders over $100</p>
+        </div>
+      </section>
+
+      <section class="controls-bar" aria-label="Catalog filters and sorting">
+        <div class="container controls-inner">
+          <div class="search-field">
+            <label class="visually-hidden" for="search-input">Search products</label>
+            <svg class="search-icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none">
+              <circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="1.75"/>
+              <path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/>
+            </svg>
+            <input
+              id="search-input"
+              type="search"
+              name="search"
+              placeholder="Search goods or materials..."
+              autocomplete="off"
+            >
+          </div>
+
+          <div id="category-filters" class="chip-group" role="group" aria-label="Filter by category">
+            <button class="chip" type="button" data-category="all" aria-pressed="true">All</button>
+            <button class="chip" type="button" data-category="apparel" aria-pressed="false">Apparel</button>
+            <button class="chip" type="button" data-category="home" aria-pressed="false">Home</button>
+            <button class="chip" type="button" data-category="desk" aria-pressed="false">Desk</button>
+            <button class="chip" type="button" data-category="carry" aria-pressed="false">Carry</button>
+          </div>
+
+          <div class="sort-field">
+            <label for="sort-select" class="sort-label">Sort</label>
+            <select id="sort-select" name="sort">
+              <option value="featured">Featured</option>
+              <option value="price-asc">Price: Low to high</option>
+              <option value="price-desc">Price: High to low</option>
+              <option value="rating-desc">Highest rated</option>
+            </select>
+          </div>
+        </div>
+      </section>
+
+      <section class="catalog-section" aria-labelledby="catalog-heading">
+        <div class="container">
+          <h2 id="catalog-heading" class="visually-hidden">Products</h2>
+          <div class="catalog-meta">
+            <p id="results-status" class="results-status" aria-live="polite"></p>
+          </div>
+
+          <div id="product-grid" class="product-grid"></div>
+
+          <div id="empty-state" class="empty-state" hidden>
+            <svg viewBox="0 0 24 24" width="32" height="32" aria-hidden="true" fill="none">
+              <circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="1.5"/>
+              <path d="M16.5 16.5L21 21M8.5 11h5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+            </svg>
+            <h2>No goods match your filters</h2>
+            <p>Try a broader search term or switch back to all categories.</p>
+            <button id="reset-filters-btn" class="btn btn-secondary" type="button">Reset filters</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <p class="footer-brand">Atelier Goods</p>
+        <p class="footer-note">Designed for calm, durable living. Demo storefront — no real charges are made.</p>
+      </div>
+    </footer>
+
+    <dialog id="cart-dialog" class="drawer" aria-labelledby="cart-title">
+      <div class="drawer-panel">
+        <header class="drawer-header">
+          <h2 id="cart-title">Your Bag</h2>
+          <button id="cart-close-btn" class="icon-btn" type="button" aria-label="Close bag">
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none">
+              <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/>
+            </svg>
+          </button>
+        </header>
+
+        <div class="drawer-body">
+          <div id="cart-empty" class="cart-empty">
+            <svg viewBox="0 0 24 24" width="32" height="32" aria-hidden="true" fill="none">
+              <path d="M5.5 7.5h13l1 12.5H4.5L5.5 7.5Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+              <path d="M9 7.5a3 3 0 0 1 6 0" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+            </svg>
+            <p class="cart-empty-title">Your bag is empty</p>
+            <p class="cart-empty-copy">Add pieces from the catalog to begin your order.</p>
+          </div>
+
+          <ul id="cart-items" class="cart-items" aria-label="Items in your bag"></ul>
+        </div>
+
+        <footer id="cart-summary" class="drawer-footer" hidden>
+          <dl class="summary-list">
+            <div class="summary-row">
+              <dt>Subtotal</dt>
+              <dd id="cart-subtotal">$0.00</dd>
+            </div>
+            <div class="summary-row">
+              <dt>Shipping</dt>
+              <dd id="cart-shipping">$0.00</dd>
+            </div>
+            <div class="summary-row summary-total">
+              <dt>Total</dt>
+              <dd id="cart-total">$0.00</dd>
+            </div>
+          </dl>
+
+          <div class="drawer-actions">
+            <button id="checkout-open-btn" class="btn btn-primary btn-block" type="button">
+              Proceed to checkout
+            </button>
+            <button id="cart-clear-btn" class="btn btn-ghost btn-sm" type="button">
+              Clear bag
+            </button>
+          </div>
+        </footer>
+      </div>
+    </dialog>
+
+    <dialog id="checkout-dialog" class="modal" aria-labelledby="checkout-title">
+      <div class="modal-panel">
+        <header class="modal-header">
+          <h2 id="checkout-title">Checkout</h2>
+          <button id="checkout-close-btn" class="icon-btn" type="button" aria-label="Close checkout">
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none">
+              <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/>
+            </svg>
+          </button>
+        </header>
+
+        <form id="checkout-form" class="checkout-form" novalidate>
+          <p class="checkout-intro">Enter your shipping details to place this demo order. All fields are required.</p>
+
+          <div class="form-field">
+            <label for="checkout-name">Full name</label>
+            <input
+              id="checkout-name"
+              name="name"
+              type="text"
+              autocomplete="name"
+              required
+              placeholder="Maya Lin"
+            >
+            <span class="field-error" id="error-name" hidden></span>
+          </div>
+
+          <div class="form-field">
+            <label for="checkout-email">Email address</label>
+            <input
+              id="checkout-email"
+              name="email"
+              type="email"
+              autocomplete="email"
+              required
+              placeholder="maya@example.com"
+            >
+            <span class="field-error" id="error-email" hidden></span>
+          </div>
+
+          <div class="form-field">
+            <label for="checkout-address">Street address</label>
+            <input
+              id="checkout-address"
+              name="address"
+              type="text"
+              autocomplete="street-address"
+              required
+              placeholder="214 Alder Street, Apt 4B"
+            >
+            <span class="field-error" id="error-address" hidden></span>
+          </div>
+
+          <div class="form-row">
+            <div class="form-field">
+              <label for="checkout-city">City</label>
+              <input
+                id="checkout-city"
+                name="city"
+                type="text"
+                autocomplete="address-level2"
+                required
+                placeholder="Portland"
+              >
+              <span class="field-error" id="error-city" hidden></span>
+            </div>
+
+            <div class="form-field">
+              <label for="checkout-zip">Postal code</label>
+              <input
+                id="checkout-zip"
+                name="zip"
+                type="text"
+                autocomplete="postal-code"
+                required
+                placeholder="97209"
+              >
+              <span class="field-error" id="error-zip" hidden></span>
+            </div>
+          </div>
+
+          <div class="checkout-footer">
+            <div class="checkout-total-row">
+              <span>Order total</span>
+              <span id="checkout-total" class="checkout-total-amount">$0.00</span>
+            </div>
+            <button id="checkout-submit-btn" class="btn btn-primary btn-block" type="submit">
+              Place order
+            </button>
+          </div>
+        </form>
+
+        <div id="order-confirmation" class="order-confirmation" hidden>
+          <div class="confirmation-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="28" height="28" fill="none">
+              <circle cx="12" cy="12" r="9.5" stroke="currentColor" stroke-width="1.6"/>
+              <path d="M8 12.2l2.6 2.6L16.2 9.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <h3 id="order-confirmation-title" tabindex="-1">Order confirmed</h3>
+          <p class="confirmation-id">Reference <strong id="order-id"></strong></p>
+          <p id="order-summary-text" class="confirmation-summary"></p>
+          <button id="order-done-btn" class="btn btn-primary" type="button">Continue shopping</button>
+        </div>
+      </div>
+    </dialog>
+
+    <div id="toast-region" class="toast-region" role="status" aria-live="polite" aria-atomic="false" aria-relevant="additions"></div>
+  </body>
+</html>

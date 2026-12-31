@@ -1,0 +1,67 @@
+version: 1
+protected_branches: [main]
+
+groups:
+  operators: [human-ashwin]
+  coordinators: [frontend]
+  specialists: [frontend-ui, frontend-logic, frontend-a11y, frontend-qa]
+  agents: [frontend, frontend-ui, frontend-logic, frontend-a11y, frontend-qa]
+
+rules:
+  # --- Human operator: full graph authority including protected `main` ---
+  - id: operators-data-any
+    allow:
+      actors: { group: operators }
+      actions: [read, export, change, maintain]
+      branch_scope: any
+
+  - id: operators-branch-and-schema-any
+    allow:
+      actors: { group: operators }
+      actions:
+        - branch_create
+        - branch_delete
+        - branch_merge
+        - branch_claim
+        - schema_apply
+        - commit_publish
+        - commit_drop
+      target_branch_scope: any
+
+  - id: operators-invoke-and-reclaim
+    allow:
+      actors: { group: operators }
+      actions: [invoke_query, reclaim]
+
+  # --- All coding agents: read everything, work only on unprotected branches ---
+  - id: agents-read-any
+    allow:
+      actors: { group: agents }
+      actions: [read]
+      branch_scope: any
+
+  - id: agents-invoke-stored-queries
+    allow:
+      actors: { group: agents }
+      actions: [invoke_query]
+
+  - id: agents-change-unprotected
+    allow:
+      actors: { group: agents }
+      actions: [change]
+      branch_scope: unprotected
+
+  - id: agents-create-unprotected-branch
+    allow:
+      actors: { group: agents }
+      actions: [branch_create]
+      target_branch_scope: unprotected
+
+  # --- Coordinator (`frontend`): can also merge/clean up unprotected integration branches ---
+  # To let `frontend` merge into `main` autonomously, move `frontend` into `operators`
+  # or add a rule with `actions: [branch_merge, branch_delete]` and `target_branch_scope: any`.
+  - id: coordinators-manage-unprotected-branches
+    allow:
+      actors: { group: coordinators }
+      actions: [branch_merge, branch_delete]
+      target_branch_scope: unprotected
