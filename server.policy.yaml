@@ -1,0 +1,23 @@
+version: 1
+
+groups:
+  all_principals:
+    - human-ashwin
+    - frontend
+    - frontend-ui
+    - frontend-logic
+    - frontend-a11y
+    - frontend-qa
+  operators: [human-ashwin]
+
+rules:
+  - id: all-list-graphs
+    allow:
+      actors: { group: all_principals }
+      actions: [graph_list]
+
+  # `config_manage` authorizes `cluster apply --target` and must sit in its own rule.
+  - id: operators-manage-cluster-config
+    allow:
+      actors: { group: operators }
+      actions: [config_manage]

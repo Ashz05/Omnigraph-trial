@@ -1,0 +1,19 @@
+version: 1
+state:
+  backend: cluster
+  lock: true
+
+graphs:
+  beads:
+    schema: schema.pg
+    queries:
+      - queries.gq
+      - mutations.gq
+
+policies:
+  beads-access:
+    file: beads.policy.yaml
+    applies_to: [beads]
+  server-access:
+    file: server.policy.yaml
+    applies_to: [cluster]
